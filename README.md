@@ -44,7 +44,21 @@
 npm install @playwright/mcp
 ```
 
-## 🚀 部署到 DSH（动态插件）
+## 🧩 方式一：作为正式插件安装（`dsh plugin add`）
+
+本项目声明了标准的 `dsh.bundle` manifest（`cordis.patch.yml` + package.json 的 `dsh` 字段），可通过 DSH 的插件安装命令直接安装：
+
+```bash
+dsh plugin add <本仓库 URL>
+# 例如：
+dsh plugin add https://github.com/kyo615/dsh-browser-control
+```
+
+安装后插件以 `browser-control` 作为实例 id 插入 Cordis 组合树，host 半加载 `lib/index.js`、client 半加载 `lib/client.js`。
+
+> 前提同样需要：在对应工作区 `npm install @playwright/mcp`，且系统装有 Chrome。
+
+## 🚀 方式二：动态插件（cordis_define / cordis_run）
 
 动态插件是**进程级**的：DSH 重启后需重新定义与运行（依赖已在磁盘，无需重装）。
 
@@ -85,11 +99,15 @@ dsh-browser-control/
 ├── LICENSE                 # MIT
 ├── THIRD_PARTY_NOTICES     # 第三方依赖声明（Apache-2.0 / MIT）
 ├── .gitignore              # 排除 node_modules / .playwright-mcp
-├── package.json            # 依赖声明（@playwright/mcp）
+├── cordis.patch.yml        # dsh.bundle manifest：`dsh plugin add` 安装入口
+├── package.json            # 依赖声明 + dsh.bundle 字段（正式插件规范）
 ├── README.md               # 本文件
+├── lib/
+│   ├── index.js            # 宿主端入口（标准 Cordis 插件模块）
+│   └── client.js           # 客户端入口（标准 Cordis 插件模块）
 └── src/
-    ├── host.js             # 插件宿主端源码（code.host）
-    └── client.js           # 插件客户端源码（code.client）
+    ├── host.js             # 宿主端源码（cordis_define 的 code.host 用）
+    └── client.js           # 客户端源码（cordis_define 的 code.client 用）
 ```
 
 ## 🤝 致谢 / 第三方
